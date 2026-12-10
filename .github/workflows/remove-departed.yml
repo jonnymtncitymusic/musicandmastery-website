@@ -52,7 +52,9 @@ jobs:
           ROSTER_KEY: ${{ secrets.ROSTER_KEY }}
         run: |
           set +e
-          node scripts/remove-departed.mjs --summary "$RUNNER_TEMP/departed.json"
+          # The same checks run after EACH person's edit inside the script; one that fails rolls back that
+          # person only. The "Site checks" step below re-confirms the whole result.
+          node scripts/remove-departed.mjs --summary "$RUNNER_TEMP/departed.json" --check 'node scripts/build-city-pages.mjs --check' --check 'node scripts/check-keyword-map.mjs' --check 'node scripts/check-em-dashes.mjs' --check 'node scripts/check-dni.mjs' --check 'bash scripts/check-sitemap.sh' --check 'node scripts/check-vercelignore.mjs' --check 'node scripts/check-reviews.mjs'
           rc=$?
           echo "rc=$rc" >> "$GITHUB_OUTPUT"
           # 2 = someone was refused: carry on, commit the others, fail at the end. 1 = no roster: stop.
@@ -88,14 +90,14 @@ jobs:
         run: |
           gone() {
             node --input-type=module -e '
-              import { namePattern, foldedPage, namesOf } from "./scripts/remove-departed.mjs";
+              import { namePattern, foldedPage, namesOf, blankNames } from "./scripts/remove-departed.mjs";
               import fs from "node:fs";
               const s = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
               const pages = [...new Set(["/", "/instructors.html", ...s.removed.flatMap(r => r.files).filter(f => f.endsWith(".html") && f !== "index.html").map(f => "/" + f)])];
               let left = 0;
               for (const p of pages) {
                 const html = await (await fetch(process.env.SITE_URL + p + "?v=" + Date.now(), { cache: "no-store" })).text();
-                const text = foldedPage(html);
+                const text = blankNames(foldedPage(html), s.current_names || []);
                 for (const r of s.removed) if (namesOf({ name: r.name, site_names: r.names }).some(n => namePattern(n).test(text))) { console.log("still live: " + r.name + " on " + p); left += 1; }
               }
               process.exit(left ? 1 : 0);
@@ -108,9 +110,16 @@ jobs:
           for i in $(seq 1 12); do sleep 30; if gone; then echo "Live site is clean after the retrigger."; exit 0; fi; done
           echo "::error::The departed names are still on the live site; the cron-runner guard will Telegram Jonny."
           exit 1
+      - name: Note skipped names
+        if: ${{ always() && steps.remove.outcome == 'success' }}
+        run: |
+          # A departed roster name that a current instructor also has is skipped, never removed. Count only:
+          # this log is public, and that person may never have been on this site.
+          node -e 'const s=require(process.argv[1]); if (s.skipped) console.log("::warning::" + s.skipped + " departed roster name(s) shared with a current instructor were skipped.")' "$RUNNER_TEMP/departed.json"
       - name: Fail if anyone was refused
         if: ${{ always() && steps.remove.outputs.rc == '2' }}
         run: |
-          node -e 'const s=require(process.argv[1]); for (const r of s.refused) console.log("::error::Refused " + r.name + ": " + r.reason.split("\n")[0])' "$RUNNER_TEMP/departed.json"
+          # Workflow-command data must escape %, CR and LF, or a name could end or forge the command.
+          node -e 'const s=require(process.argv[1]); const e=(x)=>String(x).replace(/%/g,"%25").replace(/\r/g,"%0D").replace(/\n/g,"%0A"); for (const r of s.refused) console.log("::error::" + e("Refused " + r.name + ": " + r.reason.split("\n")[0]))' "$RUNNER_TEMP/departed.json"
           echo "The others were committed above; finish the refused ones by hand."
           exit 1

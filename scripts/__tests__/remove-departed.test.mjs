@@ -11,9 +11,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, execFile } from 'node:child_process';
+import http from 'node:http';
 import { fileURLToPath } from 'node:url';
-import { removeDeparted, normName, laToday } from '../remove-departed.mjs';
+import { removeDeparted, normName, foldedPage, laToday } from '../remove-departed.mjs';
 
 const SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'remove-departed.mjs');
 
@@ -79,7 +80,7 @@ const P = (name, ...site_names) => ({ name, site_names });
 test('a card, a Person and a team card come off; the neighbours and the JSON stay intact', () => {
   const root = site(['Ann Able', 'Bo Bell', 'Cy Cole']);
   const out = removeDeparted(root, [P('Bo Bell')], { today: '2026-12-10' });
-  assert.deepEqual(out, { removed: [{ name: 'Bo Bell', files: ['index.html', 'instructors.html'] }], refused: [] });
+  assert.deepEqual(out, { removed: [{ name: 'Bo Bell', files: ['index.html', 'instructors.html'] }], refused: [], skipped: 0 });
   const ins = read(root, 'instructors.html');
   assert.deepEqual(ldNames(ins), ['Ann Able', 'Cy Cole']);
   assert.equal((ins.match(/class="instructor-card"/g) || []).length, 2);
@@ -92,7 +93,7 @@ test('a colleague whose name merely starts the same way survives (Rayna/Ray, Chr
   const root = site(['Ray Valdez', 'Christopher Salinas', 'Giovanni Raimondo', 'Arthur Choudhry']);
   const before = snapshot(root);
   const out = removeDeparted(root, [P('Rayna Valdez'), P('Christina Salinas'), P('Gio Raimondo'), P('Arthur Chou'), P('Raymond Valdez')]);
-  assert.deepEqual(out, { removed: [], refused: [] });
+  assert.deepEqual(out, { removed: [], refused: [], skipped: 0 });
   assert.deepEqual(snapshot(root), before);
 });
 
@@ -104,13 +105,105 @@ test('the roster\'s site_names reach the name the site shows, and only that one'
   assert.deepEqual(teamNames(read(root, 'index.html')), ['Ann Able']);
 });
 
-test('a departed name shared with a current instructor is refused and nothing is touched', () => {
+test('a departed name shared with a current instructor is skipped (not refused) and nothing is touched', () => {
   const root = site(['Ann Able', 'Ray Valdez']);
   const before = snapshot(root);
   const out = removeDeparted(root, [P('Ray Valdez')], { current: [P('Raymond Valdez', 'Ray Valdez')] });
-  assert.deepEqual(out.removed, []);
-  assert.match(out.refused[0].reason, /current instructor\(s\) Raymond Valdez/);
+  assert.deepEqual(out, { removed: [], refused: [], skipped: 1 });
   assert.deepEqual(snapshot(root), before);
+});
+
+test('a comment holding a <div inside a departed card does not take a colleague\'s card with it (review fx1)', () => {
+  const root = site(['Cy Cole'], { extra: { 'instructors.html': `<html><body>
+  <div class="instructors-grid">
+    <div class="instructor-card">
+      <!-- old layout used <div class="photo-frame"> here -->
+      <h2 class="instructor-name" title="a <div> in an attribute">Bo Bell</h2>
+      <script>document.write('<div>');</script>
+    </div>
+    <div class="instructor-card">
+      <h2 class="instructor-name">Ann Able</h2>
+    </div>
+  </div>
+  <footer>x</footer>
+</body></html>
+` } });
+  const out = removeDeparted(root, [P('Bo Bell')], { current: [P('Ann Able'), P('Cy Cole')] });
+  assert.deepEqual(out.removed, [{ name: 'Bo Bell', files: ['instructors.html'] }]);
+  const ins = read(root, 'instructors.html');
+  assert.ok(ins.includes('<h2 class="instructor-name">Ann Able</h2>') && ins.includes('  </div>\n  <footer>'));
+});
+
+test('markup no parser can save (an unclosed div in the card) is refused by the census, files untouched', () => {
+  const root = site(['Cy Cole'], { extra: { 'instructors.html': `<html><body>
+  <div class="instructors-grid">
+    <div class="instructor-card">
+      <div class="photo-frame">
+      <h2 class="instructor-name">Bo Bell</h2>
+    </div>
+    <div class="instructor-card">
+      <h2 class="instructor-name">Ann Able</h2>
+    </div>
+  </div>
+  <footer>x</footer>
+</body></html>
+` } });
+  const before = snapshot(root);
+  const out = removeDeparted(root, [P('Bo Bell')], { current: [P('Ann Able'), P('Cy Cole')] });
+  assert.deepEqual(out.removed, []);
+  assert.match(out.refused[0].reason, /more than this person's own elements[\s\S]*instructor-card 2 -> 0, expected 1/);
+  assert.deepEqual(snapshot(root), before);
+});
+
+for (const [departed, current] of [['Carlos Perez', 'Juan Carlos Perez'], ['Arthur Chou', 'Arthur Chou-Lee'], ['Robert Smith', 'Robert Smith Jr.']]) {
+  test(`a departed "${departed}" comes off while a current "${current}" stays`, () => {
+    const root = site(['Ann Able', departed, current]);
+    const out = removeDeparted(root, [P(departed)], { current: [P('Ann Able'), P(current)] });
+    assert.deepEqual([out.removed.map((r) => r.name), out.refused], [[departed], []]);
+    assert.deepEqual(teamNames(read(root, 'index.html')), ['Ann Able', current]);
+    assert.deepEqual(ldNames(read(root, 'instructors.html')), ['Ann Able', current]);
+  });
+}
+
+test('a site check that fails after one person\'s edit rolls back that person only', () => {
+  const root = site(['Ann Able', 'Bo Bell', 'Cy Cole']);
+  const out = removeDeparted(root, [P('Bo Bell'), P('Cy Cole')], { checks: ["grep -q 'Cy Cole' index.html"] });
+  assert.deepEqual(out.removed.map((r) => r.name), ['Bo Bell']);
+  assert.match(out.refused[0].reason, /site check fails after this removal: grep -q 'Cy Cole' index.html failed/);
+  assert.deepEqual(teamNames(read(root, 'index.html')), ['Ann Able', 'Cy Cole']);
+});
+
+test('a site check that already fails before any removal stops the run (nothing touched)', () => {
+  const root = site(['Ann Able', 'Bo Bell']);
+  const before = snapshot(root);
+  assert.throws(() => removeDeparted(root, [P('Bo Bell')], { checks: ['exit 3'] }), /already fails before any removal/);
+  assert.deepEqual(snapshot(root), before);
+});
+
+test('name folding is the same as the cron-runner\'s (shared parity fixtures)', () => {
+  const d = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'name-folding-parity.json'), 'utf8'));
+  assert.deepEqual(d.names.map((x) => normName(x.in)), d.names.map((x) => x.name));
+  assert.deepEqual(d.pages.map((x) => foldedPage(x.in)), d.pages.map((x) => x.page));
+});
+
+test('the CLI from a roster: a shared name not on this site exits 0 and prints no name', async () => {
+  const root = site(['Ann Able', 'Bo Bell']);
+  const server = http.createServer((req, res) => {
+    if (req.headers['x-roster-key'] !== 'k') { res.writeHead(401); res.end(); return; }
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ departed: [{ name: 'Zed Zane', departed: '2026-12-01', site_names: [] }], current: [{ name: 'Ann Able', site_names: [] }, { name: 'Bo Bell', site_names: [] }, { name: 'Zed Zane', site_names: [] }] }));
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const env = { ...process.env, ROSTER_URL: `http://127.0.0.1:${server.address().port}`, ROSTER_KEY: 'k' };
+  const sum = path.join(root, 'summary.json');
+  const { code, out } = await new Promise((resolve) => {
+    execFile(process.execPath, [SCRIPT, '--root', root, '--summary', sum], { env }, (err, stdout, stderr) => resolve({ code: err ? err.code : 0, out: stdout + stderr }));
+  });
+  server.close();
+  assert.equal(code, 0);
+  assert.match(out, /skipped 1 departed roster name/);
+  assert.ok(!out.includes('Zed'), 'no name in the (public) log');
+  assert.deepEqual(JSON.parse(fs.readFileSync(sum, 'utf8')).skipped, 1);
 });
 
 test('3+ word names, suffixes, accents and HTML entities match exactly', () => {
@@ -126,7 +219,7 @@ test('3+ word names, suffixes, accents and HTML entities match exactly', () => {
 test('someone already gone is a no-op, so the daily run can repeat', () => {
   const root = site(['Ann Able', 'Cy Cole']);
   const before = snapshot(root);
-  assert.deepEqual(removeDeparted(root, [P('Bo Bell')]), { removed: [], refused: [] });
+  assert.deepEqual(removeDeparted(root, [P('Bo Bell')]), { removed: [], refused: [], skipped: 0 });
   assert.deepEqual(snapshot(root), before);
 });
 
@@ -259,4 +352,16 @@ test('the CLI: 0 with a summary, 2 when anyone was refused (the others still wri
   assert.match(s.date, /^\d{4}-\d{2}-\d{2}$/);
   const env = { ...process.env, ROSTER_URL: '', ROSTER_KEY: '' };
   assert.throws(() => execFileSync(process.execPath, [SCRIPT, '--root', root], { stdio: 'pipe', env }), (e) => e.status === 1);
+});
+
+test('an unexpected error is that person\'s refusal, not a crash', () => {
+  const root = mmSite(DATA);
+  const data = JSON.parse(read(root, 'data/city-pages.json'));
+  data.pages.push({ city: 'Nowhere', instrument: 'piano' });
+  fs.writeFileSync(path.join(root, 'data', 'city-pages.json'), JSON.stringify(data));
+  const before = snapshot(root);
+  const out = removeDeparted(root, [P('Bo Bell'), P('Cy Cole')]);
+  assert.deepEqual(out.refused.map((r) => r.name), ['Bo Bell', 'Cy Cole']);
+  assert.match(out.refused[0].reason, /^unexpected error: /);
+  assert.deepEqual(snapshot(root), before);
 });

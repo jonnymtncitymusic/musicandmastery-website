@@ -1,0 +1,279 @@
+{
+ "_about": "Name folding parity (2026-12-10 review): cron-runner roster_departed.py and both site repos scripts/remove-departed.mjs must fold every input to exactly this output. Same file in all three repos; change it in all three.",
+ "names": [
+  {
+   "in": "Ra&uacute;l P&eacute;rez",
+   "name": "raul perez"
+  },
+  {
+   "in": "Søren Kierkegaard",
+   "name": "soren kierkegaard"
+  },
+  {
+   "in": "S&oslash;ren Kierkegaard",
+   "name": "soren kierkegaard"
+  },
+  {
+   "in": "Strauß",
+   "name": "strauss"
+  },
+  {
+   "in": "STRAUSS",
+   "name": "strauss"
+  },
+  {
+   "in": "Stra&szlig;e",
+   "name": "strasse"
+  },
+  {
+   "in": "Zo&euml;",
+   "name": "zoe"
+  },
+  {
+   "in": "Ren&eacute;e",
+   "name": "renee"
+  },
+  {
+   "in": "Æsa Bjork",
+   "name": "aesa bjork"
+  },
+  {
+   "in": "&AElig;sa Bjork",
+   "name": "aesa bjork"
+  },
+  {
+   "in": "Fran&ccedil;ois",
+   "name": "francois"
+  },
+  {
+   "in": "Mary&ndash;Kate",
+   "name": "mary-kate"
+  },
+  {
+   "in": "Mary–Kate",
+   "name": "mary-kate"
+  },
+  {
+   "in": "O&rsquo;Brien",
+   "name": "o'brien"
+  },
+  {
+   "in": "O&#8217;Brien",
+   "name": "o'brien"
+  },
+  {
+   "in": "O&apos;Brien",
+   "name": "o'brien"
+  },
+  {
+   "in": "Ray&nbsp;Valdez",
+   "name": "ray valdez"
+  },
+  {
+   "in": "Ray&#160;Valdez",
+   "name": "ray valdez"
+  },
+  {
+   "in": "Ray&NonBreakingSpace;Valdez",
+   "name": "ray valdez"
+  },
+  {
+   "in": "Ray&#xA0;Valdez",
+   "name": "ray valdez"
+  },
+  {
+   "in": "Ray Valdez",
+   "name": "ray valdez"
+  },
+  {
+   "in": "Łukasz Nowak",
+   "name": "lukasz nowak"
+  },
+  {
+   "in": "&Lstrok;ukasz",
+   "name": "lukasz"
+  },
+  {
+   "in": "İlker Kaya",
+   "name": "ilker kaya"
+  },
+  {
+   "in": "José",
+   "name": "jose"
+  },
+  {
+   "in": "Jos&#233;",
+   "name": "jose"
+  },
+  {
+   "in": "Jos&#xe9;",
+   "name": "jose"
+  },
+  {
+   "in": "Ana&amp;Bo",
+   "name": "ana&bo"
+  },
+  {
+   "in": "Ray &amp;nbsp; Valdez",
+   "name": "ray &nbsp; valdez"
+  },
+  {
+   "in": "Ray&ampValdez",
+   "name": "ray&ampvaldez"
+  },
+  {
+   "in": "Dvořák",
+   "name": "dvorak"
+  },
+  {
+   "in": "Dvo&rcaron;&aacute;k",
+   "name": "dvorak"
+  },
+  {
+   "in": "Nguyễn",
+   "name": "nguyen"
+  },
+  {
+   "in": "Ray  \n Valdez",
+   "name": "ray valdez"
+  },
+  {
+   "in": "ﬁona",
+   "name": "fiona"
+  },
+  {
+   "in": "ẞ Capital",
+   "name": "ss capital"
+  },
+  {
+   "in": "ĐORĐE Ðuro",
+   "name": "dorde duro"
+  },
+  {
+   "in": "Þór",
+   "name": "thor"
+  },
+  {
+   "in": "ıIİ",
+   "name": "iii"
+  },
+  {
+   "in": "Zero​Width",
+   "name": "zerowidth"
+  },
+  {
+   "in": "Soft­Hyphen",
+   "name": "softhyphen"
+  },
+  {
+   "in": "ＦＵＬＬ width",
+   "name": "full width"
+  },
+  {
+   "in": "Ann‑Marie",
+   "name": "ann-marie"
+  },
+  {
+   "in": "Ann — Marie",
+   "name": "ann - marie"
+  },
+  {
+   "in": "“Quoted” ‘name’",
+   "name": "\"quoted\" 'name'"
+  },
+  {
+   "in": "OʼNeil",
+   "name": "o'neil"
+  },
+  {
+   "in": "\tTabs\nand\r\nlines x",
+   "name": "tabs and lines x"
+  },
+  {
+   "in": "&#0;",
+   "name": "&#0;"
+  },
+  {
+   "in": "&#xD800;",
+   "name": "&#xd800;"
+  },
+  {
+   "in": "&#x1F600; Emoji",
+   "name": "😀 emoji"
+  },
+  {
+   "in": "&unknownentity;",
+   "name": "&unknownentity;"
+  },
+  {
+   "in": "&eacute",
+   "name": "&eacute"
+  },
+  {
+   "in": "Ελληνικά ΣΟΦΙΑ",
+   "name": "ελληνικα σοφια"
+  },
+  {
+   "in": "Ö̈",
+   "name": "o"
+  },
+  {
+   "in": "Ǆ dz",
+   "name": "dz dz"
+  },
+  {
+   "in": "ǅ",
+   "name": "dz"
+  },
+  {
+   "in": "Ⅻ roman",
+   "name": "xii roman"
+  },
+  {
+   "in": "²³",
+   "name": "23"
+  },
+  {
+   "in": "Æthel ÆLFRED",
+   "name": "aethel aelfred"
+  },
+  {
+   "in": "Œuvre",
+   "name": "oeuvre"
+  },
+  {
+   "in": "Ørjan Øvre",
+   "name": "orjan ovre"
+  },
+  {
+   "in": "Łódź",
+   "name": "lodz"
+  },
+  {
+   "in": "Ånström",
+   "name": "anstrom"
+  }
+ ],
+ "pages": [
+  {
+   "in": "<h2 class=\"instructor-name\">Ra&uacute;l P&eacute;rez</h2>",
+   "page": "<h2 class=\"instructor-name\">raul perez</h2>"
+  },
+  {
+   "in": "<img src=\"brand_assets/instructors/Arthur%20Chou.jpg\" alt=\"\"><p>Ray+Valdez</p>",
+   "page": "<img src=\"brand_assets/instructors/arthur chou.jpg\" alt=\"\"><p>ray valdez</p>"
+  },
+  {
+   "in": "<!-- Arthur Chou --><style>/* Arthur Chou */</style><script>var a=\"Arthur Chou\"</script><p class=\"tcard-quote\">Arthur Chou</p><p>kept</p>",
+   "page": "<p>kept</p>"
+  },
+  {
+   "in": "<script type=\"application/ld+json\">{\"@type\":\"Person\",\"name\":\"Jos\\u00e9\"}</script>",
+   "page": "<script type=\"application/ld json\">{\"@type\":\"person\",\"name\":\"jos\\u00e9\"}</script>"
+  },
+  {
+   "in": "<p class=\"social-proof-quote\">Bo</p><div class=\"team-name\">S&oslash;ren &amp; Strau&szlig;</div>",
+   "page": "<div class=\"team-name\">soren & strauss</div>"
+  }
+ ]
+}
