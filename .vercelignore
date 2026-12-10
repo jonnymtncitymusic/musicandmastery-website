@@ -1,4 +1,6 @@
 scripts/
+# GitHub Actions workflows (remove-departed.yml, 2026-12-10): repo plumbing, not site files.
+.github/
 # Review source data. js/reviews.js carries the quotes the pages use.
 data/
 

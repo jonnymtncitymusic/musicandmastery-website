@@ -1,0 +1,99 @@
+# Takes instructors who have left off this site, every morning (Jonny 2026-12-10, "Auto-remove from sites").
+#
+# The cron-runner's roster (instructor_config.json) marks a person who has left with
+# "departed": "YYYY-MM-DD". This asks GET /api/roster/departed for that list, runs
+# scripts/remove-departed.mjs (their cards, schema.org Person and landing-page sections come off),
+# runs the site's own checks, and commits and pushes what changed, which deploys. On main it then
+# reads the live site until the names are gone, and pushes one empty commit if the deploy never
+# started (Vercel has twice not built a clean push to mtncitymusic.com).
+#
+# A refusal (the script will not guess at a sentence about who else teaches, or a name it cannot
+# place) fails this run and changes nothing; GitHub emails the failure, and the cron-runner's
+# website_departed_guard Telegrams Jonny at 09:15 PT while the name is still live.
+#
+# Run it now after marking someone departed:  gh workflow run remove-departed.yml -R jonnymtncitymusic/musicandmastery-website
+name: Remove departed instructors
+
+on:
+  schedule:
+    - cron: '0 13 * * *'   # 05:00 PST / 06:00 PDT, before the 09:15 PT live check
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run the removal and the checks, but commit and push nothing'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: remove-departed
+  cancel-in-progress: false
+
+jobs:
+  remove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ROSTER_URL: https://cron-runner-production-a510.up.railway.app
+      SITE_URL: https://www.musicandmastery.com
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Remove departed instructors
+        env:
+          ROSTER_KEY: ${{ secrets.ROSTER_KEY }}
+        run: node scripts/remove-departed.mjs --summary "$RUNNER_TEMP/departed.json"
+      - name: Site checks
+        run: |
+          node --test scripts/__tests__/remove-departed.test.mjs
+          node scripts/build-city-pages.mjs --check
+          node scripts/check-keyword-map.mjs
+          node scripts/check-em-dashes.mjs
+          node scripts/check-dni.mjs
+          bash scripts/check-sitemap.sh
+          node scripts/check-vercelignore.mjs
+          node scripts/check-reviews.mjs
+      - name: Commit and push
+        id: push
+        if: ${{ !inputs.dry_run }}
+        run: |
+          if git diff --quiet; then echo "Nothing to change."; exit 0; fi
+          msg=$(node -e 'const s=require(process.argv[1]); console.log("Auto: " + s.removed.map(r => r.name + (r.departed ? " (departed " + r.departed + ")" : "")).join(", ") + " off the site\n\nscripts/remove-departed.mjs, run by .github/workflows/remove-departed.yml from the roster departed list.\n\n" + s.removed.map(r => r.name + ": " + r.files.join(", ")).join("\n"))' "$RUNNER_TEMP/departed.json")
+          git config user.name "jonnymtncitymusic"
+          git config user.email "255743947+jonnymtncitymusic@users.noreply.github.com"
+          node -e 'const s=require(process.argv[1]); for (const f of new Set(s.removed.flatMap(r => r.files))) console.log(f)' "$RUNNER_TEMP/departed.json" > "$RUNNER_TEMP/files.txt"
+          git add --pathspec-from-file="$RUNNER_TEMP/files.txt"
+          if [ -n "$(git status --porcelain --untracked-files=no | grep -v '^[AM] ')" ]; then
+            echo "::error::The removal changed a file it did not report:"; git status --porcelain; exit 1
+          fi
+          git commit -q -m "$msg"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+          echo "pushed=1" >> "$GITHUB_OUTPUT"
+      - name: Check the live site
+        if: ${{ steps.push.outputs.pushed == '1' && github.ref_name == 'main' }}
+        run: |
+          gone() {
+            node --input-type=module -e '
+              import { namePattern, checkedText } from "./scripts/remove-departed.mjs";
+              import fs from "node:fs";
+              const s = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+              const pages = [...new Set(["/", "/instructors.html", ...s.removed.flatMap(r => r.files).filter(f => f.endsWith(".html") && f !== "index.html").map(f => "/" + f)])];
+              let left = 0;
+              for (const p of pages) {
+                const html = await (await fetch(process.env.SITE_URL + p + "?v=" + Date.now(), { cache: "no-store" })).text();
+                for (const r of s.removed) if (namePattern(r.name).test(checkedText(html))) { console.log("still live: " + r.name + " on " + p); left += 1; }
+              }
+              process.exit(left ? 1 : 0);
+            ' "$RUNNER_TEMP/departed.json"
+          }
+          for i in $(seq 1 12); do sleep 30; if gone; then echo "Live site is clean."; exit 0; fi; done
+          echo "Not live after 6 minutes: pushing an empty commit to retrigger the deploy."
+          git commit -q --allow-empty -m "deploy: retrigger Vercel; the remove-departed push did not go live"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+          for i in $(seq 1 12); do sleep 30; if gone; then echo "Live site is clean after the retrigger."; exit 0; fi; done
+          echo "::error::The departed names are still on the live site; the cron-runner guard will Telegram Jonny."
+          exit 1
