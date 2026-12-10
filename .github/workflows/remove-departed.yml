@@ -7,9 +7,12 @@
 # reads the live site until the names are gone, and pushes one empty commit if the deploy never
 # started (Vercel has twice not built a clean push to mtncitymusic.com).
 #
-# A refusal (the script will not guess at a sentence about who else teaches, or a name it cannot
-# place) fails this run and changes nothing; GitHub emails the failure, and the cron-runner's
-# website_departed_guard Telegrams Jonny at 09:15 PT while the name is still live.
+# Each person is handled on their own. One the script refuses (a name shared with a current
+# instructor, a sentence about who else teaches, a name it cannot place) has their files put back
+# while everyone else still comes off: this run commits and pushes those, and only then fails, so
+# GitHub emails the failure; the cron-runner's website_departed_guard Telegrams Jonny at 09:15 PT
+# while the name is still live. Everything this writes is neutral ("off the site per roster"):
+# the repo is public and a departure can be involuntary.
 #
 # Run it now after marking someone departed:  gh workflow run remove-departed.yml -R jonnymtncitymusic/musicandmastery-website
 name: Remove departed instructors
@@ -44,9 +47,16 @@ jobs:
         with:
           node-version: '22'
       - name: Remove departed instructors
+        id: remove
         env:
           ROSTER_KEY: ${{ secrets.ROSTER_KEY }}
-        run: node scripts/remove-departed.mjs --summary "$RUNNER_TEMP/departed.json"
+        run: |
+          set +e
+          node scripts/remove-departed.mjs --summary "$RUNNER_TEMP/departed.json"
+          rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          # 2 = someone was refused: carry on, commit the others, fail at the end. 1 = no roster: stop.
+          if [ "$rc" -ne 0 ] && [ "$rc" -ne 2 ]; then exit "$rc"; fi
       - name: Site checks
         run: |
           node --test scripts/__tests__/remove-departed.test.mjs
@@ -62,7 +72,7 @@ jobs:
         if: ${{ !inputs.dry_run }}
         run: |
           if git diff --quiet; then echo "Nothing to change."; exit 0; fi
-          msg=$(node -e 'const s=require(process.argv[1]); console.log("Auto: " + s.removed.map(r => r.name + (r.departed ? " (departed " + r.departed + ")" : "")).join(", ") + " off the site\n\nscripts/remove-departed.mjs, run by .github/workflows/remove-departed.yml from the roster departed list.\n\n" + s.removed.map(r => r.name + ": " + r.files.join(", ")).join("\n"))' "$RUNNER_TEMP/departed.json")
+          msg=$(node -e 'const s=require(process.argv[1]); console.log("Auto: " + s.removed.map(r => r.name).join(", ") + " off the site per roster, " + s.date + "\n\nscripts/remove-departed.mjs, run by .github/workflows/remove-departed.yml.\n\n" + s.removed.map(r => r.name + ": " + r.files.join(", ")).join("\n"))' "$RUNNER_TEMP/departed.json")
           git config user.name "jonnymtncitymusic"
           git config user.email "255743947+jonnymtncitymusic@users.noreply.github.com"
           node -e 'const s=require(process.argv[1]); for (const f of new Set(s.removed.flatMap(r => r.files))) console.log(f)' "$RUNNER_TEMP/departed.json" > "$RUNNER_TEMP/files.txt"
@@ -78,14 +88,15 @@ jobs:
         run: |
           gone() {
             node --input-type=module -e '
-              import { namePattern, checkedText } from "./scripts/remove-departed.mjs";
+              import { namePattern, foldedPage, namesOf } from "./scripts/remove-departed.mjs";
               import fs from "node:fs";
               const s = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
               const pages = [...new Set(["/", "/instructors.html", ...s.removed.flatMap(r => r.files).filter(f => f.endsWith(".html") && f !== "index.html").map(f => "/" + f)])];
               let left = 0;
               for (const p of pages) {
                 const html = await (await fetch(process.env.SITE_URL + p + "?v=" + Date.now(), { cache: "no-store" })).text();
-                for (const r of s.removed) if (namePattern(r.name).test(checkedText(html))) { console.log("still live: " + r.name + " on " + p); left += 1; }
+                const text = foldedPage(html);
+                for (const r of s.removed) if (namesOf({ name: r.name, site_names: r.names }).some(n => namePattern(n).test(text))) { console.log("still live: " + r.name + " on " + p); left += 1; }
               }
               process.exit(left ? 1 : 0);
             ' "$RUNNER_TEMP/departed.json"
@@ -96,4 +107,10 @@ jobs:
           git push origin "HEAD:${GITHUB_REF_NAME}"
           for i in $(seq 1 12); do sleep 30; if gone; then echo "Live site is clean after the retrigger."; exit 0; fi; done
           echo "::error::The departed names are still on the live site; the cron-runner guard will Telegram Jonny."
+          exit 1
+      - name: Fail if anyone was refused
+        if: ${{ always() && steps.remove.outputs.rc == '2' }}
+        run: |
+          node -e 'const s=require(process.argv[1]); for (const r of s.refused) console.log("::error::Refused " + r.name + ": " + r.reason.split("\n")[0])' "$RUNNER_TEMP/departed.json"
+          echo "The others were committed above; finish the refused ones by hand."
           exit 1
