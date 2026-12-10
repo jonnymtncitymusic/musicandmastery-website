@@ -106,12 +106,11 @@
       "featured": {
         "_about": "See piano-lessons-orange-county.html featured._about.",
         "Newport Beach": {
-          "none": "No bookable guitar teacher in Newport Beach since Arthur Chou retired 2026-11-22 (Giovanni Raimondo is booked for Irvine and Tustin)."
+          "none": "Garrett Wilmoth teaches guitar in Newport Beach (bookable 2026-12-09) and has no bio or photo on the site yet; feature him once his instructor profile form answer is on instructors.html. Arthur Chou retired 2026-11-22."
         }
       },
       "leadOnly": {
-        "_about": "Cities whose page takes the lead form, not the booking widget, because nobody is bookable for this instrument there (Jonny 2026-11-23).",
-        "Newport Beach": "Lead form until Garrett Wilmoth is bookable (Jonny 2026-11-23)."
+        "_about": "Cities whose page takes the lead form, not the booking widget, because nobody is bookable for this instrument there (Jonny 2026-11-23). 2026-12-10: Newport Beach books again (Garrett Wilmoth bookable for guitar there since 2026-12-09; live availability API offers him)."
       }
     },
     "piano-lessons-los-angeles.html": {
