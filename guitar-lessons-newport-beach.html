@@ -484,6 +484,8 @@
     .teacher-facts li { position: relative; padding-left: 26px; font-size: 15px; line-height: 1.6; color: #4a4a58; }
     .teacher-facts li::before { content: '\2713'; position: absolute; left: 0; top: 0; color: var(--dark-purple); font-weight: 900; }
     .teacher-note { font-size: 15px; line-height: 1.6; color: #4a4a58; margin: 0; }
+    .teacher-also { font-size: 15px; line-height: 1.6; color: #4a4a58; margin: 14px 0 0; }
+    .teacher-also a { color: var(--accent); font-weight: 700; }
     @media (max-width: 768px) {
       .teacher { padding: 48px 20px; }
       .teacher-inner { grid-template-columns: 96px 1fr; grid-template-areas: "photo head" "body body"; column-gap: 18px; row-gap: 20px; }
@@ -726,8 +728,32 @@
   </div>
 </section>
 
-<!-- MEET THE TEACHER (2026-10-19). Facts only from instructors.html. Cities are the ones the
-     live scheduler offers (/api/scheduling/cities?brand=musicandmastery, checked 2026-10-19). -->
+<!-- MEET THE TEACHER (2026-10-19; Garrett Wilmoth since 2026-12-11, Jonny: he covers all three OC cities for guitar,
+     Giovanni Newport Beach only). Facts only from Garrett's own instructor profile form answer (2026-12-10) and his
+     instructors.html card; cities from instructor_config.json. The "also teaches" line is data/city-pages.json alsoTeach. -->
+<section class="teacher">
+  <div class="teacher-inner">
+    <div class="teacher-photo">
+      <picture>
+        <source srcset="brand_assets/instructors/Garrett%20Wilmoth.webp" type="image/webp" />
+        <img src="brand_assets/instructors/Garrett%20Wilmoth.jpg" width="600" height="800" loading="lazy" alt="Garrett Wilmoth" />
+      </picture>
+    </div>
+    <div class="teacher-head">
+      <h2>Meet Garrett Wilmoth</h2>
+      <p class="teacher-role">Guitar, voice, bass and piano teacher</p>
+    </div>
+    <div class="teacher-body">
+      <p class="teacher-lede">Garrett comes to homes in Newport Beach.</p>
+      <ul class="teacher-facts">
+          <li>Bachelor of Arts in Voice Arts from the San Francisco Conservatory of Music.</li>
+          <li>Went to the Orange County School of the Arts for middle and high school.</li>
+          <li>Keeps lessons focused and positive, and makes sure students enjoy the process of playing music.</li>
+      </ul>
+        <p class="teacher-note">He knew he wanted to be a musician at a rock concert with his dad, and he wants his students to feel that way about music.</p>
+    </div>
+  </div>
+</section>
 
 <!-- THE THREE NUMBERED BLOCKS at ~2.6 / 3.2 / 3.7, each with a real photo.
      These are MECHANICS, which the copy playbook permits anywhere AFTER a dream. The

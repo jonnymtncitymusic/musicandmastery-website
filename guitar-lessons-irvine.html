@@ -484,6 +484,8 @@
     .teacher-facts li { position: relative; padding-left: 26px; font-size: 15px; line-height: 1.6; color: #4a4a58; }
     .teacher-facts li::before { content: '\2713'; position: absolute; left: 0; top: 0; color: var(--dark-purple); font-weight: 900; }
     .teacher-note { font-size: 15px; line-height: 1.6; color: #4a4a58; margin: 0; }
+    .teacher-also { font-size: 15px; line-height: 1.6; color: #4a4a58; margin: 14px 0 0; }
+    .teacher-also a { color: var(--accent); font-weight: 700; }
     @media (max-width: 768px) {
       .teacher { padding: 48px 20px; }
       .teacher-inner { grid-template-columns: 96px 1fr; grid-template-areas: "photo head" "body body"; column-gap: 18px; row-gap: 20px; }
@@ -726,27 +728,30 @@
   </div>
 </section>
 
-<!-- MEET THE TEACHER (2026-10-19). Facts only from instructors.html. Cities are the ones the
-     live scheduler offers (/api/scheduling/cities?brand=musicandmastery, checked 2026-10-19). -->
+<!-- MEET THE TEACHER (2026-10-19; Garrett Wilmoth since 2026-12-11, Jonny: he covers all three OC cities for guitar,
+     Giovanni Irvine only). Facts only from Garrett's own instructor profile form answer (2026-12-10) and his
+     instructors.html card; cities from instructor_config.json. The "also teaches" line is data/city-pages.json alsoTeach. -->
 <section class="teacher">
   <div class="teacher-inner">
     <div class="teacher-photo">
       <picture>
-        <source srcset="brand_assets/instructors/Giovanni%20Raimondo.webp" type="image/webp" />
-        <img src="brand_assets/instructors/Giovanni%20Raimondo.jpg" width="586" height="733" loading="lazy" alt="Giovanni Raimondo playing a keyboard on stage" />
+        <source srcset="brand_assets/instructors/Garrett%20Wilmoth.webp" type="image/webp" />
+        <img src="brand_assets/instructors/Garrett%20Wilmoth.jpg" width="600" height="800" loading="lazy" alt="Garrett Wilmoth" />
       </picture>
     </div>
     <div class="teacher-head">
-      <h2>Meet Giovanni Raimondo</h2>
-      <p class="teacher-role">Guitar, piano, bass and drums teacher</p>
+      <h2>Meet Garrett Wilmoth</h2>
+      <p class="teacher-role">Guitar, voice, bass and piano teacher</p>
     </div>
     <div class="teacher-body">
-      <p class="teacher-lede">Giovanni comes to homes in Irvine.</p>
+      <p class="teacher-lede">Garrett comes to homes in Irvine.</p>
       <ul class="teacher-facts">
-          <li>Bachelor&#39;s degree in Music from Cal Poly Pomona.</li>
-          <li>Teaches songwriting alongside playing, and how to improvise.</li>
+          <li>Bachelor of Arts in Voice Arts from the San Francisco Conservatory of Music.</li>
+          <li>Went to the Orange County School of the Arts for middle and high school.</li>
+          <li>Keeps lessons focused and positive, and makes sure students enjoy the process of playing music.</li>
       </ul>
-        <p class="teacher-note">He sees music as personal expression, and teaches it that way.</p>
+        <p class="teacher-note">He knew he wanted to be a musician at a rock concert with his dad, and he wants his students to feel that way about music.</p>
+        <p class="teacher-also">Giovanni Raimondo also teaches guitar in Irvine.</p>
     </div>
   </div>
 </section>

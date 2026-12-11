@@ -88,26 +88,30 @@
       "region": "oc",
       "instrument": "piano",
       "alsoTeach": {
-        "_about": "The line under the featured teacher that names the region's other teachers of this instrument, written out per city because who covers where differs. Facts from instructor_config.json and instructors.html (Jonny 2026-10-30). The region page must carry `region` word for word. 2026-11-17: Armando Salazar dropped (Inland Empire only since his 2026-11-07 email); Newport Beach has no line because its featured teacher is Arthur (see `featured`). 2026-11-23: Arthur Chou off the roster 2026-11-22; Jinous Muvahhit (bookable 2026-11-23, cron-runner c6a5033) teaches piano in all three OC cities. Her name carries no link until her bio is on instructors.html (instructor profile form, asked 2026-11-23).",
-        "region": "Jinous Muvahhit also teaches piano in Irvine, Newport Beach and Tustin.",
-        "Irvine": "Jinous Muvahhit also teaches piano in Irvine.",
-        "Tustin": "Jinous Muvahhit also teaches piano in Tustin."
+        "_about": "The line under the featured teacher that names the region's other teachers of this instrument, written out per city because who covers where differs. Facts from instructor_config.json and instructors.html (Jonny 2026-10-30). The region page must carry `region` word for word. 2026-11-17: Armando Salazar dropped (Inland Empire only since his 2026-11-07 email); Newport Beach has no line because its featured teacher is Arthur (see `featured`). 2026-11-23: Arthur Chou off the roster 2026-11-22; Jinous Muvahhit (bookable 2026-11-23, cron-runner c6a5033) teaches piano in all three OC cities. Her name carries no link until her bio is on instructors.html (instructor profile form, asked 2026-11-23). 2026-12-11: Garrett Wilmoth teaches piano in all three OC cities too (roster ffb8034; Jonny put Piano on his card 2026-12-11), and both names link to their instructors.html cards now that both bios are there.",
+        "region": "<a href=\"instructors.html#jinous\">Jinous Muvahhit</a> and <a href=\"instructors.html#garrett\">Garrett Wilmoth</a> also teach piano in Irvine, Newport Beach and Tustin.",
+        "Irvine": "<a href=\"instructors.html#jinous\">Jinous Muvahhit</a> and <a href=\"instructors.html#garrett\">Garrett Wilmoth</a> also teach piano in Irvine.",
+        "Tustin": "<a href=\"instructors.html#jinous\">Jinous Muvahhit</a> and <a href=\"instructors.html#garrett\">Garrett Wilmoth</a> also teach piano in Tustin."
       },
       "featured": {
-        "_about": "A city whose featured teacher differs from the region page's: its whole teacher section is copied from the named page, and its city list is cut to this city like every other list. Newport Beach came off Giovanni Raimondo's Fridays on 2026-11-17 (Jonny; cron-runner 46a62f1), so Newport Beach piano features Arthur Chou with the block the OC guitar page shows. `none` instead of `from`: the city page shows no teacher section (2026-11-23: Arthur off the roster; Newport Beach piano is Jinous Muvahhit's, who has no bio or photo on the site yet).",
+        "_about": "A city whose featured teacher differs from the region page's: its whole teacher section is copied from the named page, and its city list is cut to this city like every other list. Newport Beach came off Giovanni Raimondo's Fridays on 2026-11-17 (Jonny; cron-runner 46a62f1), so Newport Beach piano features Arthur Chou with the block the OC guitar page shows. `none` instead of `from`: the city page shows no teacher section (2026-11-23: Arthur off the roster; Newport Beach piano is Jinous Muvahhit's, who has no bio or photo on the site yet). 2026-12-11: Newport Beach piano features Jinous Muvahhit from the OC voice page's section (her own form answers); the build drops that block's own also-teaches line, which is about voice.",
         "Newport Beach": {
-          "none": "Jinous Muvahhit is Newport Beach's piano teacher (2026-11-23) and has no bio or photo on the site yet; feature her once her profile form answer is on instructors.html."
+          "from": "voice-lessons-orange-county.html"
         }
       }
     },
     "guitar-lessons-orange-county.html": {
       "region": "oc",
       "instrument": "guitar",
+      "alsoTeach": {
+        "_about": "The line under the featured guitar teacher naming the region's other guitar teachers, per city (see the piano page's alsoTeach._about). 2026-12-11: Garrett Wilmoth featured; Giovanni Raimondo teaches guitar in Irvine and Tustin only (instructor_config.json orange_county, Fridays), so Newport Beach is null: the build drops the line there.",
+        "region": "Giovanni Raimondo also teaches guitar in Irvine and Tustin.",
+        "Irvine": "Giovanni Raimondo also teaches guitar in Irvine.",
+        "Tustin": "Giovanni Raimondo also teaches guitar in Tustin.",
+        "Newport Beach": null
+      },
       "featured": {
-        "_about": "See piano-lessons-orange-county.html featured._about.",
-        "Newport Beach": {
-          "none": "Garrett Wilmoth teaches guitar in Newport Beach (bookable 2026-12-09) and has no bio or photo on the site yet; feature him once his instructor profile form answer is on instructors.html. Arthur Chou off the roster 2026-11-22."
-        }
+        "_about": "See piano-lessons-orange-county.html featured._about. 2026-12-11: Garrett Wilmoth is the region page's featured guitar teacher (Jonny: he covers Irvine, Newport Beach and Tustin), so Newport Beach needs no override."
       },
       "leadOnly": {
         "_about": "Cities whose page takes the lead form, not the booking widget, because nobody is bookable for this instrument there (Jonny 2026-11-23). 2026-12-10: Newport Beach books again (Garrett Wilmoth bookable for guitar there since 2026-12-09; live availability API offers him)."

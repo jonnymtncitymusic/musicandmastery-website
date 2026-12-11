@@ -113,12 +113,19 @@ export function buildPage(page, sourceHtml) {
     const sec = /<section class="teacher">[\s\S]*?<\/section>/;
     const block = (fromHtml.match(sec) || [])[0];
     if (!block) throw new Error(`rule "featured teacher": ${feat.from} has no teacher section`);
-    h = replaceOnce(h, 'featured teacher', sec, () => block);
+    // The copied block's own "also teach" line is about ITS page's instrument and cities (the OC voice page names the
+    // other voice teacher), so it does not travel (2026-12-11: Newport Beach piano features Jinous from the voice page).
+    const own = block.replace(/\n?[ \t]*<p class="teacher-also">[\s\S]*?<\/p>/g, '');
+    h = replaceOnce(h, 'featured teacher', sec, () => own);
   }
   const also = feat ? null : DATA.sources[src].alsoTeach;
   if (also) {
-    if (!also[city]) throw new Error(`rule "teacher also": data/city-pages.json has no alsoTeach line for ${city}`);
-    h = replaceOnce(h, 'teacher also', also.region, also[city]);
+    if (!(city in also)) throw new Error(`rule "teacher also": data/city-pages.json has no alsoTeach line for ${city}`);
+    // null = nobody else teaches this instrument in this city (2026-12-11: Giovanni's guitar is Irvine and Tustin only,
+    // so Newport Beach guitar shows Garrett alone): the paragraph goes, never an empty one.
+    h = also[city] === null
+      ? replaceOnce(h, 'teacher also (none)', new RegExp(`\\n?[ \\t]*<p class="teacher-also">${esc(also.region)}</p>`), '')
+      : replaceOnce(h, 'teacher also', also.region, also[city]);
   }
 
   // 3c. A city with no bookable teacher for this instrument takes the lead form instead of the
